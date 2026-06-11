@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Happy Birthday kullanari!</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root { --bg-color:#f3e1d7; --cake-pink:#f191a1; --cake-layer:#ffc3cd; --cream:#ffffff; }
+body,html{margin:0;padding:0;width:100%;height:100%;background:var(--bg-color);display:flex;justify-content:center;align-items:center;overflow:hidden;font-family:sans-serif;transition:background 1.5s ease}
+
+/* STRICT BLOCK FOR SELECTION, HIGHLIGHTS & LONG-PRESS MENUS */
+* {
+  -webkit-touch-callout: none; 
+  -webkit-user-select: none;   
+  -khtml-user-select: none;    
+  -moz-user-select: none;      
+  -ms-user-select: none;       
+  user-select: none;           
+  -webkit-tap-highlight-color: transparent; 
+  outline: none;
+}
+
+/* Prevents images from triggering drag-to-copy menus */
+img {
+  pointer-events: none; 
+}
+
+/* --- NEW: LOGIN STAGE --- */
+#login-stage {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999; /* Covers absolutely everything */
+  transition: opacity 0.8s ease;
+}
+
+.login-box {
+  text-align: center;
+  font-family: sans-serif;
+}
+
+.login-box h2 {
+  color: #333;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+.clue-text {
+  color: #666;
+  font-size: 0.95rem;
+  margin-top: -10px;
+  margin-bottom: 15px;
+  letter-spacing: 1px;
+}
+
+.login-box input {
+  /* Override the strict user-select none rule just for the input so they can type */
+  -webkit-user-select: auto !important;
+  -moz-user-select: auto !important;
+  -ms-user-select: auto !important;
+  user-select: auto !important;
+  
+  padding: 12px;
+  font-size: 1.2rem;
+  border: 3px solid var(--cake-pink);
+  border-radius: 8px;
+  margin-bottom: 15px;
+  text-align: center;
+  width: 80%;
+  max-width: 250px;
+  background: #fff;
+  color: #333;
+}
+
+.login-box button {
+  padding: 10px 25px;
+  font-size: 1.1rem;
+  background-color: var(--cake-pink);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 10px rgba(241, 145, 161, 0.4);
+}
+
+.error-msg {
+  color: #d63031;
+  margin-top: 15px;
+  font-size: 1rem;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.show-error {
+  opacity: 1;
+}
+
+#scene{position:relative;width:320px;height:320px;display:flex;justify-content:center;align-items:center;cursor:pointer;z-index:10; pointer-events: auto;}
+.env-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .5s ease}
+#open-img{opacity:0}
+
+#heart-point{
+  position:absolute;
+  top:63.5%;
+  left:50%;
+  width:10px;
+  height:10px;
+  background:#000;
+  border-radius:50%;
+  transform:translate(-50%,-50%) scale(0);
+  opacity:0;
+  z-index:5;
+  transition: transform 1.2s ease-in, opacity 0.2s ease;
+}
+
+/* Cake Stage */
+#cake-stage{
+  position:fixed;
+  inset:0;
+  background:#1a1a1a;
+  display:none;
+  opacity:0;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:2000;
+  transition: opacity .5s ease, background 1s ease;
+  pointer-events: auto;
+}
+
+/* Ambient Room Glow */
+.reveal-cake #cake-stage {
+  background: radial-gradient(circle at center, rgba(255, 165, 0, 0.15) 0%, #1a1a1a 70%);
+  animation: ambientPulse 2s infinite alternate ease-in-out;
+}
+
+.reveal-cake.is-blown #cake-stage {
+  background: #000 !important;
+  animation: none;
+}
+
+@keyframes ambientPulse {
+  from { background: radial-gradient(circle at center, rgba(255, 165, 0, 0.1) 0%, #1a1a1a 75%); }
+  to { background: radial-gradient(circle at center, rgba(255, 165, 0, 0.2) 0%, #1a1a1a 65%); }
+}
+
+/* Confetti sits on top of absolutely everything */
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9999}
+
+/* Cake Elements */
+.cake{position:relative;width:250px;height:350px;cursor:pointer}
+.plate{width:270px;height:15px;background:#e0e0e0;border-radius:50%;position:absolute;bottom:10px;left:50%;transform:translateX(-50%) scale(0);transition:transform .8s cubic-bezier(.17,.67,.83,1.2) .2s}
+.layer{position:absolute;left:50%;transform:translateX(-50%) scaleY(0);border-radius:10px 10px 0 0;transform-origin:bottom;transition:transform .8s cubic-bezier(.17,.67,.83,1.2)}
+.three{width:200px;height:90px;bottom:20px;background:var(--cake-pink);z-index:1;transition-delay:.2s}
+.two{width:160px;height:90px;bottom:110px;background:var(--cake-layer);z-index:2;transition-delay:.4s}
+.one{width:120px;height:90px;bottom:200px;background:var(--cake-pink);z-index:3;transition-delay:.6s}
+.cream{position:absolute;top:-5px;left:0;width:100%;height:15px;background:var(--cream);border-radius:10px 10px 0 0;transform:scaleY(0);transform-origin:top;transition:transform .5s ease 1s}
+.candle{position:absolute;width:8px;height:45px;background:#ff9ff3;left:50%;bottom:290px;transform:translateX(-50%) scale(1);transform-origin:bottom;z-index:9;transition:transform .5s ease 1.5s}
+
+/* Realistic Flame */
+.flame {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 24px;
+  background: radial-gradient(ellipse at bottom, rgba(255,255,255,1) 0%, rgba(255,255,0,1) 20%, rgba(255,165,0,1) 50%, rgba(255,0,0,0) 100%);
+  border-radius: 50% 50% 20% 20%;
+  opacity: 0;
+  transition: opacity .2s ease 2s;
+  box-shadow: 0 0 20px 10px rgba(255, 165, 0, 0.4); 
+  animation: realisticFlicker 0.1s infinite alternate;
+}
+
+@keyframes realisticFlicker {
+  0% { transform: translateX(-50%) scale(1); filter: brightness(1); }
+  100% { transform: translateX(-51%) scale(1.15) rotate(-1deg); filter: brightness(1.3); }
+}
+
+.blow-it{margin-top:30px;font-size:2rem;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:5px;opacity:0;transition:opacity .5s ease 2.5s}
+
+/* Stage Transitions - Envelope & Cake */
+.is-open #closed-img{opacity:0}
+.is-open #open-img{opacity:1}
+.is-expanding #heart-point{opacity:1;transform:translate(-50%,-50%) scale(500);}
+
+.reveal-cake #cake-stage{display:flex;opacity:1}
+.reveal-cake .layer{transform:translateX(-50%) scaleY(1)}
+.reveal-cake .cream{transform:scaleY(1)}
+.reveal-cake .candle{transform:translateX(-50%) scale(1)}
+.reveal-cake .flame{opacity:1}
+.reveal-cake .plate{transform:translateX(-50%) scale(1)}
+.reveal-cake .blow-it{opacity:1}
+
+.is-blown .flame{opacity:0!important;transition:none!important}
+.is-blown .blow-it{opacity:0!important;transition:opacity .2s!important}
+
+
+/* --- PHOTO STAGE --- */
+#photo-stage {
+  position:fixed;
+  inset:0;
+  background:#000; 
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:3000;
+  opacity:0;
+  transition:opacity .8s ease;
+  cursor:pointer;
+}
+
+.photo-picture {
+  height: 50vh; 
+  width: auto;
+  max-width: 90vw;
+  object-fit: contain;
+  border: none;
+  transform: scale(0.9);
+  transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.show-photo #cake-stage { display:none!important; }
+.show-photo #photo-stage { display:flex; opacity:1; }
+.show-photo .photo-picture { transform: scale(1); }
+
+
+/* --- BLACKOUT STAGE 1 --- */
+#blackout-stage {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: none;
+  z-index: 4000;
+  opacity: 0;
+  transition: opacity .5s ease;
+  cursor: pointer;
+}
+
+.state-blackout #photo-stage { display: none !important; }
+.state-blackout #blackout-stage { display: block; opacity: 1; }
+
+
+/* --- GIFT STAGE --- */
+#gift-stage {
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:5000;
+  opacity:0;
+  transition:opacity .8s ease, background 0.5s ease;
+  cursor:pointer;
+}
+
+.gift-picture {
+  width: 350px;
+  height: auto;
+  max-width: 80vw;
+  border: none;
+  transition: transform .6s cubic-bezier(.175,.885,.32,1.27), opacity 0.3s ease;
+}
+
+.state-gift #blackout-stage { display:none!important; }
+.state-gift #gift-stage { display:flex; opacity:1; }
+
+.gift-bigger .gift-picture {
+  transform: scale(1.3);
+}
+
+
+/* --- EXPLODE PHOTO STAGE (birthday.png) --- */
+#final-reveal-stage {
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:6000; 
+  opacity:0;
+  transition:opacity 0.8s ease;
+  cursor:pointer;
+}
+
+.birthday-photo {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border: none; 
+  transform: scale(0.5); 
+  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.gift-exploded #gift-stage { display: none !important; }
+.gift-exploded #final-reveal-stage { display: flex; opacity: 1; }
+.gift-exploded .birthday-photo { transform: scale(1); } 
+
+
+/* --- WAIT STAGE WITH 90% BLUR --- */
+#wait-stage {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4); 
+  backdrop-filter: blur(25px); 
+  -webkit-backdrop-filter: blur(25px); 
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 7000; 
+  opacity: 0;
+  transition: opacity 1s ease;
+  cursor: pointer;
+}
+
+.wait-picture {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border: none;
+  transform: scale(0.8);
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.show-wait #wait-stage { display: flex; opacity: 1; }
+.show-wait .wait-picture { transform: scale(1); }
+
+
+/* --- DRAWING STAGE (Blurred) --- */
+#drawing-stage {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4); 
+  backdrop-filter: blur(25px); 
+  -webkit-backdrop-filter: blur(25px); 
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 8000; 
+  opacity: 0;
+  transition: opacity 1s ease;
+  cursor: pointer;
+}
+
+.drawing-picture {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border: none;
+  transform: scale(0.8);
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.show-drawing #wait-stage { display: none !important; }
+.show-drawing #drawing-stage { display: flex; opacity: 1; }
+.show-drawing .drawing-picture { transform: scale(1); }
+
+
+/* --- BIRTHDAY2 STAGE (NO BLUR, PLAIN BLACK) --- */
+#birthday2-stage {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9000; 
+  opacity: 0;
+  transition: opacity 1s ease;
+  cursor: pointer;
+}
+
+.birthday2-picture {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border: none;
+  transform: scale(0.5); 
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.show-birthday2 #drawing-stage { display: none !important; }
+.show-birthday2 #birthday2-stage { display: flex; opacity: 1; }
+.show-birthday2 .birthday2-picture { transform: scale(1); }
+
+
+/* --- BLACKOUT STAGE 2 --- */
+#blackout-stage-2 {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: none;
+  z-index: 9500;
+  opacity: 0;
+  transition: opacity .5s ease;
+  cursor: pointer;
+}
+
+.state-blackout2 #birthday2-stage { display: none !important; }
+.state-blackout2 #blackout-stage-2 { display: block; opacity: 1; }
+
+
+/* --- LETTER STAGE (WITH BONK) --- */
+#letter-stage {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  cursor: pointer;
+}
+
+.letter-picture {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border: none;
+  transform: scale(0.5); 
+  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.show-letter #blackout-stage-2 { display: none !important; }
+.show-letter #letter-stage { display: flex; opacity: 1; }
+.show-letter .letter-picture { transform: scale(1); }
+
+
+/* --- PLETTER STAGE --- */
+#pletter-stage {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 11000;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  cursor: pointer;
+}
+
+.pletter-picture {
+  max-width: 85vw;
+  max-height: 70vh; 
+  object-fit: contain;
+  border: none;
+  transform: scale(0.8);
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tap-text {
+  color: #fff;
+  font-family: sans-serif;
+  font-size: 1.2rem; 
+  font-weight: bold;
+  margin-top: -20px; 
+  letter-spacing: 3px;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: all 0.8s ease 0.3s; 
+}
+
+.show-pletter #letter-stage { display: none !important; }
+.show-pletter #pletter-stage { display: flex; opacity: 1; }
+.show-pletter .pletter-picture { transform: scale(1); }
+.show-pletter .tap-text { opacity: 1; transform: translateY(0); }
+
+
+/* --- VINTAGE TEXT LETTER STAGE --- */
+#text-letter-stage {
+  position: fixed; 
+  inset: 0; 
+  background: #000;
+  display: none; 
+  justify-content: center; 
+  align-items: center;
+  z-index: 12000; 
+  opacity: 0; 
+  transition: opacity 1s ease; 
+  cursor: pointer; /* Makes it clear you can click to go to next stage */
+}
+
+.vintage-paper {
+  background: #f4ecd8;
+  width: 100%;
+  height: 100%;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  box-shadow: inset 0 0 50px rgba(139, 69, 19, 0.3);
+  position: relative;
+  /* Uses Undersea Sky if available, otherwise drops back to Caveat for a handwritten look */
+  font-family: 'Undersea Sky', 'Caveat', cursive, sans-serif; 
+  color: #4a2c1d;
+  line-height: 1.8;
+  text-align: center;
+  font-size: 1.6rem; 
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.show-text-letter #pletter-stage { display: none !important; }
+.show-text-letter #text-letter-stage { display: flex; opacity: 1; }
+
+
+/* --- FINAL TREAT STAGE --- */
+#treat-stage {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 13000; 
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.treat-picture {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border: none;
+  transform: scale(0.8);
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.show-treat #text-letter-stage { display: none !important; }
+.show-treat #treat-stage { display: flex; opacity: 1; }
+.show-treat .treat-picture { transform: scale(1); }
+
+</style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+
+<div id="login-stage">
+  <div class="login-box">
+    <h2>Enter Password</h2>
+    <div class="clue-text">Clue: UNODA NICKNAME</div>
+    <input type="password" id="pass-input" placeholder="Password..." onkeypress="handleKey(event)">
+    <br>
+    <button onclick="checkPassword()">Unlock</button>
+    <div id="error-msg" class="error-msg">Nickname kuda terila thuuu💦..! </div>
+  </div>
+</div>
+
+<audio id="celebration-sound" src="celebration.mp3" preload="auto"></audio>
+<audio id="explosion-sound" src="explosion.mp3" preload="auto"></audio>
+<audio id="wait-sound" src="wait.mp3" preload="auto"></audio>
+<audio id="drawing-sound" src="drawing.mp3" preload="auto"></audio>
+<audio id="bonk-sound" src="bonk.mp3" preload="auto"></audio>
+
+<div id="scene" onclick="stepOne()">
+  <img id="closed-img" class="env-img" src="closed.png">
+  <img id="open-img" class="env-img" src="open.png">
+  <div id="heart-point"></div>
+</div>
+
+<div id="cake-stage" onclick="blowCandle()">
+  <canvas id="confetti-canvas"></canvas>
+  <div class="cake">
+    <div class="plate"></div>
+    <div class="layer one"><div class="cream"></div></div>
+    <div class="layer two"><div class="cream"></div></div>
+    <div class="layer three"><div class="cream"></div></div>
+    <div class="candle"><div class="flame"></div></div>
+  </div>
+  <div class="blow-it">Blow It</div>
+</div>
+
+<div id="photo-stage" onclick="triggerBlackout()">
+  <img src="cakegive.png" class="photo-picture" draggable="false">
+</div>
+
+<div id="blackout-stage" onclick="triggerGift()"></div>
+
+<div id="gift-stage" onclick="handleGiftClick()">
+  <img src="gift_box.png" class="gift-picture" draggable="false">
+</div>
+
+<div id="final-reveal-stage" onclick="triggerWait()">
+  <img src="birthday.png" class="birthday-photo" draggable="false">
+</div>
+
+<div id="wait-stage" onclick="triggerDrawing()">
+  <img src="wait.png" class="wait-picture" draggable="false">
+</div>
+
+<div id="drawing-stage" onclick="triggerBirthday2()">
+  <img src="drawing.png" class="drawing-picture" draggable="false">
+</div>
+
+<div id="birthday2-stage" onclick="triggerBlackout2()">
+  <img src="birthday2.png" class="birthday2-picture" draggable="false">
+</div>
+
+<div id="blackout-stage-2" onclick="triggerLetter()"></div>
+
+<div id="letter-stage" onclick="triggerPletter()">
+  <img src="letter.png" class="letter-picture" draggable="false">
+</div>
+
+<div id="pletter-stage" onclick="triggerTextLetter()">
+  <img src="pletter.png" class="pletter-picture" draggable="false">
+  <div class="tap-text">TAP TO OPEN IT</div>
+</div>
+
+<div id="text-letter-stage" onclick="triggerTreat()">
+  <div class="vintage-paper">
+    HAPPY LATED BIRTHDAY! 😅<br><br>
+    IPPO POLA ELLA NERAMUM SANTHOSAMA IRU. INTHA YEAR UNNAODA BEST YEAR-AH IRUKUMANU THERIYATHU, BUT WHATEVER MAY HAPPEN, NAAN EPPAVUM UN KOODA IRUPEN. UNAKU KASTAMA IRUNTHA ENTA VANTHU POLAMBU, NAAN KEKUREN... ENA SIRIKAMA KEKA TRY PANUREN! 😆<br><br>
+    NAAN NAMBURA... APRM ENNA ORU AALA MAATHUCHU, ENNOADA PALAGURA OREY JEEVAN NEE THAN. SO YOU ARE SOMETHING PRECIOUS 💎<br><br>
+    APRM SOLLURATHUKU EVLO IRUNTHALUM, ELLAATHAYUM SOLLA MUDIYATHU... YENA LETTER PATHATHU!<br><br>
+    ONCE AGAIN, BE HAPPY AND HEALTHY ♥️
+  </div>
+</div>
+
+<div id="treat-stage">
+  <img src="treat.png" class="treat-picture" draggable="false">
+</div>
+
+<script>
+// --- NEW: PASSWORD FUNCTIONS ---
+function checkPassword() {
+  const pwd = document.getElementById('pass-input').value.toLowerCase(); // Makes it case-insensitive
+  if(pwd === 'kullanari') {
+    const loginStage = document.getElementById('login-stage');
+    loginStage.style.opacity = '0';
+    setTimeout(() => {
+      loginStage.style.display = 'none'; // Completely removes the lock screen
+    }, 800);
+  } else {
+    const errorMsg = document.getElementById('error-msg');
+    errorMsg.classList.add('show-error');
+    setTimeout(() => {
+      errorMsg.classList.remove('show-error');
+    }, 2000);
+  }
+}
+
+// Allows hitting the "Enter" key on the keyboard
+function handleKey(event) {
+  if (event.key === 'Enter') {
+    checkPassword();
+  }
+}
+// ---------------------------------
+
+const canvas=document.getElementById('confetti-canvas');
+const ctx=canvas.getContext('2d');
+const celebSound=document.getElementById('celebration-sound');
+const explosionSound=document.getElementById('explosion-sound');
+const waitSound=document.getElementById('wait-sound');
+const drawingSound=document.getElementById('drawing-sound');
+const bonkSound=document.getElementById('bonk-sound');
+
+let particles=[];
+let cur=0;
+let blown=false;
+let sequence=0; 
+
+function resize(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+window.addEventListener('resize',resize);
+resize();
+
+class Particle{
+  constructor(x,y,forceScale=1){
+    this.x=x;
+    this.y=y;
+    this.size=Math.random()*10+5;
+    this.speedX=(Math.random()-.5)*22*forceScale;
+    this.speedY=Math.random()*-22*forceScale-10;
+    this.gravity=.45;
+    this.rotation=Math.random()*360;
+    this.spin=(Math.random()-.5)*30;
+    this.color=`hsl(${Math.random()*360},100%,60%)`;
+    this.life=100;
+  }
+  update(){
+    this.speedY+=this.gravity;
+    this.x+=this.speedX;
+    this.y+=this.speedY;
+    this.rotation+=this.spin;
+    this.life--;
+  }
+  draw(){
+    ctx.save();
+    ctx.translate(this.x,this.y);
+    ctx.rotate(this.rotation*Math.PI/180);
+    ctx.fillStyle=this.color;
+    ctx.fillRect(-this.size/2,-this.size/2,this.size,this.size);
+    ctx.restore();
+  }
+}
+
+function stepOne(){
+  if(cur>=3)return;
+  cur++;
+  if(cur===1) {
+    document.body.classList.add('is-open');
+  }
+  else if(cur===2){
+    document.body.classList.add('is-expanding');
+  }
+  else if(cur===3){
+    document.body.classList.add('reveal-cake');
+  }
+}
+
+function createBurst(x,y,count,force){
+  for(let i=0;i<count;i++){
+    particles.push(new Particle(x,y,force));
+  }
+}
+
+function blowCandle(){
+  if(!blown) {
+    blown=true;
+    document.body.classList.add('is-blown');
+    
+    celebSound.currentTime=0;
+    celebSound.play().catch(()=>{});
+    createBurst(canvas.width/2,canvas.height/2,200,1.2);
+    setTimeout(()=>createBurst(0,canvas.height/2,120,2),100);
+    setTimeout(()=>createBurst(canvas.width,canvas.height/2,120,2),100);
+  } 
+  else {
+    triggerPhoto();
+  }
+}
+
+function triggerPhoto() {
+  if (sequence >= 1) return;
+  sequence = 1;
+  document.body.classList.remove('reveal-cake');
+  document.body.classList.add('show-photo');
+  
+  setTimeout(() => {
+    createBurst(canvas.width/2, canvas.height/2, 100, 1.5);
+  }, 500);
+}
+
+function triggerBlackout() {
+  if (sequence >= 2) return;
+  sequence = 2;
+  document.body.classList.remove('show-photo');
+  document.body.classList.add('state-blackout');
+}
+
+function triggerGift() {
+  if (sequence >= 3) return;
+  sequence = 3;
+  document.body.classList.remove('state-blackout');
+  document.body.classList.add('state-gift');
+}
+
+function handleGiftClick() {
+  if (sequence >= 4) return;
+  sequence = 4;
+  
+  // Enlarge the gift box (Silent)
+  document.body.classList.add('gift-bigger');
+  
+  // Just a tiny silent visual pop for feedback
+  createBurst(canvas.width/2, canvas.height/2, 50, 1.2);
+
+  // Exactly 1.2 seconds after enlarging, it explodes
+  setTimeout(explodeGift, 1200);
+}
+
+function explodeGift() {
+  celebSound.currentTime = 0;
+  celebSound.play().catch(()=>{});
+
+  explosionSound.currentTime = 0;
+  explosionSound.play().catch(()=>{});
+
+  createBurst(canvas.width/2, canvas.height/2, 300, 2.5);
+
+  document.body.classList.remove('state-gift');
+  document.body.classList.add('gift-exploded');
+}
+
+function triggerWait() {
+  if (sequence >= 5) return;
+  sequence = 5;
+  
+  document.body.classList.add('show-wait');
+  
+  waitSound.currentTime = 0;
+  waitSound.play().catch(()=>{});
+}
+
+function triggerDrawing() {
+  if (sequence >= 6) return;
+  sequence = 6;
+  
+  document.body.classList.remove('show-wait');
+  document.body.classList.add('show-drawing');
+  
+  drawingSound.currentTime = 0;
+  drawingSound.play().catch(()=>{});
+}
+
+function triggerBirthday2() {
+  if (sequence >= 7) return;
+  sequence = 7;
+  
+  document.body.classList.remove('show-drawing');
+  document.body.classList.add('show-birthday2');
+  
+  celebSound.currentTime = 0;
+  celebSound.play().catch(()=>{});
+
+  createBurst(canvas.width/2, canvas.height/2, 200, 1.2);
+  setTimeout(() => createBurst(0, canvas.height/2, 120, 2), 100);
+  setTimeout(() => createBurst(canvas.width, canvas.height/2, 120, 2), 100);
+}
+
+function triggerBlackout2() {
+  if (sequence >= 8) return;
+  sequence = 8;
+  
+  document.body.classList.remove('show-birthday2');
+  document.body.classList.add('state-blackout2');
+}
+
+function triggerLetter() {
+  if (sequence >= 9) return;
+  sequence = 9;
+  
+  document.body.classList.remove('state-blackout2');
+  document.body.classList.add('show-letter');
+  
+  bonkSound.currentTime = 0;
+  bonkSound.play().catch(()=>{});
+}
+
+function triggerPletter() {
+  if (sequence >= 10) return;
+  sequence = 10;
+  
+  document.body.classList.remove('show-letter');
+  document.body.classList.add('show-pletter');
+}
+
+function triggerTextLetter() {
+  if (sequence >= 11) return;
+  sequence = 11;
+  
+  document.body.classList.remove('show-pletter');
+  document.body.classList.add('show-text-letter');
+}
+
+function triggerTreat() {
+  if (sequence >= 12) return;
+  sequence = 12;
+
+  document.body.classList.remove('show-text-letter');
+  document.body.classList.add('show-treat');
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.update();
+    p.draw();
+    if(p.life<=0||p.y>canvas.height+20){
+      particles.splice(i,1);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
